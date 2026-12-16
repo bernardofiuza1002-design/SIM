@@ -14,7 +14,12 @@ function mulberry32(a) {
   };
 }
 
+/* Em GPUs por software, texturas de canvas em meia resolução aceleram a montagem */
+const TEX_SCALE = typeof window !== 'undefined' && window.__CAMGM_LOW_POWER__ ? 0.5 : 1;
+
 function canvasTexture(w, h, draw, repeatX = 1, repeatY = 1) {
+  w = Math.max(8, Math.round(w * TEX_SCALE));
+  h = Math.max(8, Math.round(h * TEX_SCALE));
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -1028,7 +1033,7 @@ export function buildComplex(scene) {
     // rodovia
     return z < 325;
   }
-  const treeCount = 430;
+  const treeCount = typeof window !== 'undefined' && window.__CAMGM_LOW_POWER__ ? 130 : 430;
   const trunkGeo = new THREE.CylinderGeometry(0.35, 0.55, 5, 6);
   trunkGeo.translate(0, 2.5, 0);
   const leafGeo = new THREE.IcosahedronGeometry(1, 1);
