@@ -1,9 +1,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import './style.css';
 import { COMPLEX, BUILDINGS, TOUR } from './data.js';
 import { buildComplex } from './models.js';
+
+/* Inicialização em etapas: a HUD e o overlay de carregamento já pintaram antes
+daqui (ver main.js) e cada fase pesada cede o quadro para a thread responder. */
+const nextPaint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+
+async function bootApp() {
 
 /* ------------------------------------------------------------------ */
 /* Referências de DOM                                                  */
@@ -47,6 +52,8 @@ const RING_RADIUS = {
 /* ------------------------------------------------------------------ */
 /* Renderer / cena / câmera                                            */
 /* ------------------------------------------------------------------ */
+await nextPaint();
+
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({
@@ -153,6 +160,7 @@ const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
 scene.environment = envRT.texture;
 if ('environmentIntensity' in scene) scene.environmentIntensity = 0.5;
 pmrem.dispose();
+await nextPaint();
 
 const hemi = new THREE.HemisphereLight(0xbcd6f5, 0x6f7c5c, 0.85);
 scene.add(hemi);
@@ -186,7 +194,9 @@ scene.add(plazaLightA, plazaLightB, plazaLightC);
 /* ------------------------------------------------------------------ */
 /* Complexo                                                            */
 /* ------------------------------------------------------------------ */
+await nextPaint(); // cede o quadro antes de montar o complexo
 const complex = buildComplex(scene);
+await nextPaint();
 
 /* ------------------------------------------------------------------ */
 /* Rótulos HTML                                                        */
@@ -635,6 +645,13 @@ function animate() {
   }
 }
 
+/* Compila os shaders de forma assíncrona (não bloqueia a thread) antes do 1º quadro */
+await nextPaint();
+try {
+  await renderer.compileAsync(scene, camera);
+} catch (err) {
+  /* segue para o primeiro quadro; o three compila sob demanda */
+}
 renderer.setAnimationLoop(animate);
 
 /* Estado inicial: painel do complexo + voo de aproximação */
@@ -651,18 +668,14 @@ if (window.innerWidth <= 900) {
   }, 0);
 }
 
-/* ------------------------------------------------------------------ */
-/* API do servidor (/api/overview)                                     */
-/* ------------------------------------------------------------------ */
-fetch('/api/overview')
-  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-  .then((data) => {
-    apiStatusEl.classList.add('ok');
-    apiStatusEl.querySelector('span').textContent = `API · ${data.buildings.length} edificações`;
-  })
-  .catch(() => {
-    apiStatusEl.classList.add('err');
-    apiStatusEl.querySelector('span').textContent = 'API offline';
-  });
-
 $('hint').textContent = `Arraste para orbitar · Scroll para zoom · Clique em uma edificação · ${COMPLEX.arquiteto}`;
+} // bootApp
+
+bootApp().catch((err) => {
+  console.error('Falha ao iniciar a cena 3D', err);
+  const l = document.getElementById('loading');
+  if (l) l.classList.add('hide');
+  const fb = document.getElementById('fallback');
+  if (fb) fb.hidden = false;
+});
+
