@@ -202,6 +202,11 @@ scene.add(plazaLightA, plazaLightB, plazaLightC);
 /* ------------------------------------------------------------------ */
 await nextPaint(); // cede o quadro antes de montar o complexo
 const complex = buildComplex(scene);
+/* Sombras estáticas: o sol não se move, então o mapa de sombras é renderizado uma
+   única vez em vez de todo quadro — mantém o app fluido em GPUs integradas e em
+   renderização por software (o parque de luzes da praça não projeta sombras). */
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 mark('a:complex-done');
 await nextPaint();
 
