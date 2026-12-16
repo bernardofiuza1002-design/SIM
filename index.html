@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Modelo 3D interativo da Cidade Administrativa Presidente Tancredo Neves — Oscar Niemeyer — Governo de Minas Gerais, Belo Horizonte."
+    />
+    <title>Cidade Administrativa Presidente Tancredo Neves · Modelo 3D Interativo</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Crect x='10' y='28' width='44' height='12' rx='6' fill='%23ffc95c'/%3E%3Crect x='20' y='40' width='8' height='16' fill='%23e9e7df'/%3E%3Crect x='36' y='40' width='8' height='16' fill='%23e9e7df'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="Cena 3D interativa da Cidade Administrativa"></canvas>
+      <div id="labels" aria-hidden="true"></div>
+
+      <header class="hud-top">
+        <div class="title-block">
+          <span class="badge">Modelo 3D interativo · Oscar Niemeyer</span>
+          <h1>Cidade Administrativa<br />Presidente Tancredo Neves</h1>
+          <p>Governo do Estado de Minas Gerais · Rodovia Papa João Paulo II · Serra Verde, Belo Horizonte/MG</p>
+        </div>
+        <div class="actions" role="toolbar" aria-label="Controles da cena">
+          <button id="btn-tour" class="btn btn-primary" type="button">Iniciar tour</button>
+          <button id="btn-mode" class="btn" type="button" aria-pressed="false">Modo: Dia</button>
+          <button id="btn-xray" class="btn" type="button" aria-pressed="false">Raio-X</button>
+          <button id="btn-labels" class="btn" type="button" aria-pressed="true">Rótulos</button>
+          <button id="btn-rotate" class="btn" type="button" aria-pressed="false">Auto-rotar</button>
+          <button id="btn-reset" class="btn" type="button">Visão geral</button>
+        </div>
+      </header>
+
+      <aside id="panel" class="panel" aria-live="polite">
+        <button id="panel-close" class="panel-close" type="button" aria-label="Fechar painel">×</button>
+        <div id="panel-body"></div>
+      </aside>
+
+      <div id="tourbar" class="tourbar">
+        <span id="tour-step">Tour</span>
+        <strong id="tour-name">—</strong>
+        <span class="tour-actions">
+          <button id="tour-next" class="btn btn-small btn-primary" type="button">Próximo →</button>
+          <button id="tour-stop" class="btn btn-small" type="button">Encerrar</button>
+        </span>
+      </div>
+
+      <div id="legend" class="legend">
+        <div class="chip"><b>804.000 m²</b><span>terreno</span></div>
+        <div class="chip"><b>265.000 m²</b><span>área construída</span></div>
+        <div class="chip"><b>7</b><span>edificações</span></div>
+        <div class="chip"><b>2010</b><span>inaugurada em 04/03</span></div>
+        <div class="chip"><b>≈ 17.100</b><span>servidores</span></div>
+        <div class="chip chip-api" id="api-status"><i></i><span>API conectando…</span></div>
+      </div>
+
+      <div id="hint" class="hint">
+        Arraste para orbitar · Scroll para zoom · Clique com o botão direito para mover · Clique em uma edificação
+      </div>
+      <div id="tooltip" class="tooltip" role="status"></div>
+      <div id="loading" class="loading">
+        <div class="loader"></div>
+        <span>Construindo o complexo…</span>
+      </div>
+      <div id="fallback" class="fallback" hidden>
+        <h2>WebGL indisponível neste dispositivo</h2>
+        <p>
+          O modelo 3D precisa de WebGL. Ative a aceleração de hardware ou abra em um navegador atualizado (Chrome, Edge,
+          Firefox, Safari).
+        </p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
