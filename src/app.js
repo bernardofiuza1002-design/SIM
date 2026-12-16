@@ -7,6 +7,8 @@ import { buildComplex } from './models.js';
 /* Inicialização em etapas: a HUD e o overlay de carregamento já pintaram antes
 daqui (ver main.js) e cada fase pesada cede o quadro para a thread responder. */
 const nextPaint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+const mark = (name) => { try { performance.mark(name); } catch (e) {} };
+mark('a:import-eval');
 
 async function bootApp() {
 
@@ -53,6 +55,7 @@ const RING_RADIUS = {
 /* Renderer / cena / câmera                                            */
 /* ------------------------------------------------------------------ */
 await nextPaint();
+mark('a:boot-start');
 
 let renderer;
 try {
@@ -73,6 +76,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.02;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+mark('a:renderer-done');
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xcfe1f0, 720, 2500);
@@ -151,6 +155,7 @@ const skyMat = new THREE.ShaderMaterial({
 const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 48, 24), skyMat);
 sky.frustumCulled = false;
 scene.add(sky);
+mark('a:sky-done');
 
 /* ------------------------------------------------------------------ */
 /* Luzes e ambiente                                                    */
@@ -160,6 +165,7 @@ const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
 scene.environment = envRT.texture;
 if ('environmentIntensity' in scene) scene.environmentIntensity = 0.5;
 pmrem.dispose();
+mark('a:env-done');
 await nextPaint();
 
 const hemi = new THREE.HemisphereLight(0xbcd6f5, 0x6f7c5c, 0.85);
@@ -196,6 +202,7 @@ scene.add(plazaLightA, plazaLightB, plazaLightC);
 /* ------------------------------------------------------------------ */
 await nextPaint(); // cede o quadro antes de montar o complexo
 const complex = buildComplex(scene);
+mark('a:complex-done');
 await nextPaint();
 
 /* ------------------------------------------------------------------ */
@@ -635,6 +642,7 @@ function animate() {
 
   frames++;
   if (frames === 2) {
+    mark('a:ready');
     loadingEl.classList.add('hide');
     window.__camgm = {
       ready: true,
@@ -652,6 +660,7 @@ try {
 } catch (err) {
   /* segue para o primeiro quadro; o three compila sob demanda */
 }
+mark('a:compile-done');
 renderer.setAnimationLoop(animate);
 
 /* Estado inicial: painel do complexo + voo de aproximação */
